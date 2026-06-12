@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Transform Academy — Hybrid School Portal
+//
+// Starter rules: any signed-in user can read; writes are restricted by the
+// `role` field on the caller's own /users/{uid} document. Tighten per
+// collection before production (e.g. students writing only their own
+// assignment_submissions for their own studentId).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn() && role() in ['ADMIN', 'SUPER_ADMIN', 'REGISTRAR'];
+    }
+
+    function isStaff() {
+      return signedIn() && role() in ['ADMIN', 'SUPER_ADMIN', 'REGISTRAR', 'TEACHER'];
+    }
+
+    // A user may create/read/update their own account; admins manage all.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Teaching artifacts — writable by staff (teachers + admins).
+    match /attendance/{doc}          { allow read: if signedIn(); allow write: if isStaff(); }
+    match /attendance_sessions/{doc} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /grade_items/{doc}         { allow read: if signedIn(); allow write: if isStaff(); }
+    match /student_scores/{doc}      { allow read: if signedIn(); allow write: if isStaff(); }
+    match /final_grades/{doc}        { allow read: if signedIn(); allow write: if isStaff(); }
+    match /assignments/{doc}         { allow read: if signedIn(); allow write: if isStaff(); }
+
+    // Students submit their own work; staff grade/return it.
+    match /assignment_submissions/{doc} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if isStaff();
+    }
+
+    // School structure & everything else: read for any signed-in user,
+    // writes for admin/registrar only.
+    match /{document=**} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
