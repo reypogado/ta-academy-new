@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { repo, type CollectionKey } from '../../lib/firestore'
-import { clearAllData } from '../../lib/seed'
 import type { BaseDoc, Enrollment, FinalGrade, SchoolClass } from '../../types'
 
 interface Stat {
@@ -14,22 +13,6 @@ interface Stat {
 /** Admin overview — counts pulled live from Firestore. */
 export function AdminDashboard() {
   const [stats, setStats] = useState<Stat[] | null>(null)
-  const [seedLog, setSeedLog] = useState<string[]>([])
-  const [clearing, setClearing] = useState(false)
-
-  async function runClear() {
-    if (!confirm('Delete ALL data (students, teachers, classes, grades, everything)? The admin account is kept. This cannot be undone.')) return
-    if (prompt('Type DELETE to confirm.') !== 'DELETE') return
-    setClearing(true)
-    setSeedLog([])
-    try {
-      await clearAllData((m) => setSeedLog((l) => [...l, m]))
-    } catch (e) {
-      setSeedLog((l) => [...l, `Error: ${e instanceof Error ? e.message : 'clear failed'}`])
-    } finally {
-      setClearing(false)
-    }
-  }
 
   useEffect(() => {
     async function load() {
@@ -102,24 +85,6 @@ export function AdminDashboard() {
           <li><Link to="/admin/enroll">Enroll students</Link></li>
         </ol>
       </div>
-
-      {/* <div className="panel panel--danger">
-        <h3>Danger zone</h3>
-        <p className="muted">
-          Permanently delete every record (students, teachers, classes, enrollments,
-          grades, announcements…). The administrator account is preserved.
-        </p>
-        <button className="btn btn-danger" onClick={runClear} disabled={clearing}>
-          {clearing ? 'Removing…' : '🗑️ Remove all data'}
-        </button>
-        {seedLog.length > 0 && (
-          <ul className="muted" style={{ marginTop: 12, fontSize: '0.85rem' }}>
-            {seedLog.map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
-          </ul>
-        )}
-      </div> */}
     </div>
   )
 }
