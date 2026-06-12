@@ -103,25 +103,7 @@ export function AdminDashboard() {
         </ol>
       </div>
 
-      {/* <div className="panel">
-        <h3>Demo data</h3>
-        <p className="muted">
-          Populate a sample school year, Grade 10 section, subjects (Math/Science online,
-          PE face-to-face, Computer hybrid), classes and schedules.
-        </p>
-        <button className="btn btn-ghost" onClick={runSeed} disabled={seeding}>
-          {seeding ? 'Seeding…' : '🌱 Seed demo data'}
-        </button>
-        {seedLog.length > 0 && (
-          <ul className="muted" style={{ marginTop: 12, fontSize: '0.85rem' }}>
-            {seedLog.map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
-          </ul>
-        )}
-      </div> */}
-
-      <div className="panel panel--danger">
+      {/* <div className="panel panel--danger">
         <h3>Danger zone</h3>
         <p className="muted">
           Permanently delete every record (students, teachers, classes, enrollments,
@@ -137,7 +119,7 @@ export function AdminDashboard() {
             ))}
           </ul>
         )}
-      </div>
+      </div> */}
     </div>
   )
 }
